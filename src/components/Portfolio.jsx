@@ -266,7 +266,7 @@ export default function Portfolio() {
       <div className="card github-profile-bar">
         <div className="github-profile-left">
           {githubProfile?.avatar_url ? (
-            <img src={githubProfile.avatar_url} alt={githubProfile.login} className="github-avatar-img" style={{ width: '48px', height: '48px', borderRadius: '50%', border: '2px solid var(--accent-cyan)' }} />
+            <img src={githubProfile.avatar_url} alt={githubProfile.login} loading="lazy" className="github-avatar-img" style={{ width: '48px', height: '48px', borderRadius: '50%', border: '2px solid var(--accent-cyan)' }} />
           ) : (
             <div className="github-avatar-placeholder"><span>🐙</span></div>
           )}

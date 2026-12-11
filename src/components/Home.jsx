@@ -19,10 +19,10 @@ const MODULES = [
     path: '/portfolio',
     icon: '💼',
     title: 'Interactive Portfolio & Sync',
-    tag: 'GitHub REST API Powered',
+    tag: 'UnJS GitHub API Powered',
     desc: 'Curate software projects with real-time debounced search, category filtering, pagination, and dynamic route inspect.',
-    badge: 'Live GitHub API',
-    features: ['Live api.github.com Connector', 'Debounced Search & Category Filter', 'Dynamic Route /portfolio/:id', 'Pagination & CRUD Project List'],
+    badge: 'Live UnJS API',
+    features: ['Live ungh.cc (UnJS) Connector', 'Debounced Search & Category Filter', 'Dynamic Route /portfolio/:id', 'Pagination & CRUD Project List'],
     btnText: 'Explore Portfolio →',
     btnClass: 'btn-secondary'
   },
@@ -42,9 +42,9 @@ const MODULES = [
 
 const METRICS = [
   ['React Router', 'Dynamic SPA Routes'],
-  ['Context API', 'Global State Management'],
+  ['Lazy Loading', 'React.lazy & Suspense'],
   ['LocalStorage', 'Custom Hook Persistence'],
-  ['GitHub API', 'Live REST v3 Sync']
+  ['UnJS GitHub API', 'Live ungh.cc Sync']
 ];
 
 const SHORTCUTS = [
@@ -159,9 +159,9 @@ export default function Home() {
               <p><span className="text-cyan">➜</span> <span className="text-emerald">devstudio</span> system-check --verbose</p>
               <p className="text-muted">Analyzing local browser environment...</p>
               <p><span className="text-emerald">✔</span> React Router: <span className="text-cyan">Routes &amp; Dynamic /portfolio/:id OK</span></p>
-              <p><span className="text-emerald">✔</span> Component Architecture: <span className="text-cyan">5 Core Modules Active</span></p>
+              <p><span className="text-emerald">✔</span> Lazy Loading: <span className="text-cyan">React.lazy + Suspense Code Splitting</span></p>
               <p><span className="text-emerald">✔</span> Custom Hooks: <span className="text-cyan">useLocalStorage auto-syncing</span></p>
-              <p><span className="text-emerald">✔</span> REST API Connector: <span className="text-cyan">api.github.com live fetch</span></p>
+              <p><span className="text-emerald">✔</span> REST API Connector: <span className="text-cyan">ungh.cc (UnJS) live fetch</span></p>
               <p className="terminal-highlight-line">⚡ All topics active. Ready for instructor demonstration and evaluation.</p>
             </div>
           )}
@@ -173,9 +173,10 @@ export default function Home() {
                 version: '3.0.0',
                 curriculumFeatures: {
                   reactRouter: { routes: ['/', '/resume', '/portfolio', '/portfolio/:id', '/forms', '*'] },
+                  lazyLoading: { technique: 'React.lazy + Suspense', chunks: ['Home', 'ResumeBuilder', 'Portfolio', 'FormBuilder'] },
                   stateManagement: { customHooks: ['useLocalStorage'], local: 'useState' },
-                  hooksUsed: ['useState', 'useEffect', 'useRef', 'useMemo', 'useCallback', 'useParams'],
-                  restApis: ['GitHub v3 API', 'RandomUser API']
+                  hooksUsed: ['useState', 'useEffect', 'useRef', 'useMemo', 'useParams'],
+                  restApis: ['UnJS GitHub API (ungh.cc)', 'RandomUser API']
                 }
               }, null, 2)}</pre>
             </div>

@@ -242,7 +242,7 @@ export default function ResumeBuilder() {
   const handleExportJson = () => {
     const a = document.createElement('a');
     a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
-    a.download = `${data.name.replace(/\s+/g, '_').toLowerCase()}_resume.json`;
+    a.download = `${(data.name || 'resume').replace(/\s+/g, '_').toLowerCase()}_resume.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -410,7 +410,7 @@ export default function ResumeBuilder() {
             <h3>Resume Content Editor</h3>
             {data.avatar && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <img src={data.avatar} alt="Avatar Preview" className="resume-avatar-preview" />
+                <img src={data.avatar} alt="Avatar Preview" loading="lazy" className="resume-avatar-preview" />
                 <button type="button" className="btn-text-danger" onClick={() => setData((prev) => ({ ...prev, avatar: null }))}>Remove Photo</button>
               </div>
             )}
@@ -431,7 +431,7 @@ export default function ResumeBuilder() {
           <div className="form-group">
             <div className="flex-between">
               <label>Professional Summary *</label>
-              <span className="text-muted" style={{ fontSize: '0.75rem' }}>{data.summary.length} characters</span>
+              <span className="text-muted" style={{ fontSize: '0.75rem' }}>{(data.summary || '').length} characters</span>
             </div>
             <textarea name="summary" rows="3" className="form-input" value={data.summary} onChange={handleChange} />
           </div>
@@ -470,7 +470,7 @@ export default function ResumeBuilder() {
           <div className={`resume-sheet resume-theme-${theme}`} style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}>
             <header className="resume-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-                {data.avatar && <img src={data.avatar} alt={data.name} className="resume-avatar-img" />}
+                {data.avatar && <img src={data.avatar} alt={data.name} loading="lazy" className="resume-avatar-img" />}
                 <div style={{ flex: 1 }}>
                   <h1>{data.name || 'Your Name'}</h1>
                   <p className="resume-role">{data.role || 'Your Professional Role'}</p>
@@ -478,7 +478,7 @@ export default function ResumeBuilder() {
                     <span>✉️ {data.email}</span>
                     {data.phone && <span>📞 {data.phone}</span>}
                     <span>📍 {data.location}</span>
-                    {data.website && <span>🌐 {data.website.replace('https://', '')}</span>}
+                    {data.website && <span>🌐 {data.website.replace(/^https?:\/\//i, '')}</span>}
                   </div>
                 </div>
               </div>

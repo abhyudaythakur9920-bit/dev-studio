@@ -276,9 +276,8 @@ export default function FormBuilder() {
     const [moved] = updated.splice(index, 1);
     updated.splice(nextIdx, 0, moved);
     setFields(updated);
-    announce(`Moved ${moved.label} to position ${newIdxLabel(nextIdx)}`);
+    announce(`Moved ${moved.label} to position ${nextIdx + 1}`);
   };
-  const newIdxLabel = (idx) => idx + 1;
 
   const handleAutofillSampleData = () => {
     const sample = {};
@@ -477,8 +476,8 @@ export default function FormBuilder() {
         <div><h2>📋 Dynamic Form Studio &amp; Response Engine</h2></div>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <div className="form-mode-segmented" role="group" aria-label="Workspace View Mode">
-            {[['studio', '🛠️ Creator Studio'], ['respondent', '🌐 Public Respondent View']].map(([mode, label]) => (
-              <button key={mode} type="button" className={`mode-segment-btn ${viewMode === mode ? 'active' : ''}`} aria-pressed={viewMode === mode} onClick={() => { setViewMode(mode); announce(`Switched to ${label.slice(2).trim()}`); }}>
+            {[['studio', '🛠️ Creator Studio', 'Creator Studio'], ['respondent', '🌐 Public Respondent View', 'Public Respondent View']].map(([mode, label, text]) => (
+              <button key={mode} type="button" className={`mode-segment-btn ${viewMode === mode ? 'active' : ''}`} aria-pressed={viewMode === mode} onClick={() => { setViewMode(mode); announce(`Switched to ${text}`); }}>
                 {label}
               </button>
             ))}
