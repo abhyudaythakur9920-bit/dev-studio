@@ -73,55 +73,6 @@ const QUICK_ADD_PRESETS = [
   { label: 'I accept terms & conditions', type: 'checkbox', hint: 'Consent and policy agreement', required: true, icon: '☑️' }
 ];
 
-const AI_PROMPTS = [
-  {
-    title: 'Customer Feedback',
-    prompt: 'Customer satisfaction survey with star rating, favorite features, and NPS question',
-    fields: [
-      { id: 'ai-1', label: 'Customer Name', type: 'text', placeholder: 'e.g. Maria Gonzalez', hint: 'Optional name', required: false },
-      { id: 'ai-2', label: 'Overall Satisfaction', type: 'rating', hint: 'Rate your overall satisfaction', required: true },
-      { id: 'ai-3', label: 'Primary Feature Used', type: 'select', options: 'Dashboard Analytics, Form Builder, Resume Engine, API Integration', hint: 'Select the feature you use most', required: true },
-      { id: 'ai-4', label: 'What can we improve?', type: 'textarea', placeholder: 'Share any friction points or missing features...', hint: 'We read every piece of feedback', required: true },
-      { id: 'ai-5', label: 'Would recommend to peers', type: 'checkbox', hint: 'Net promoter indicator', required: false }
-    ]
-  },
-  {
-    title: 'Job Application',
-    prompt: 'Senior React Developer application with portfolio link and years of experience',
-    fields: [
-      { id: 'ai-1', label: 'Candidate Full Name', type: 'text', placeholder: 'e.g. Liam Scott', hint: 'Legal candidate name', required: true },
-      { id: 'ai-2', label: 'Email Address', type: 'email', placeholder: 'liam@domain.com', hint: 'Primary contact email', required: true },
-      { id: 'ai-3', label: 'GitHub Profile', type: 'url', placeholder: 'https://github.com/liam', hint: 'Link to code contributions', required: true },
-      { id: 'ai-4', label: 'Years with React & TypeScript', type: 'number', placeholder: '4', hint: 'Total years of hands-on experience', required: true },
-      { id: 'ai-5', label: 'Notice Period', type: 'select', options: 'Immediately Available, 2 Weeks, 1 Month, 2 Months+', hint: 'How soon can you start?', required: true },
-      { id: 'ai-6', label: 'Technical Self-Rating', type: 'rating', hint: 'Rate your React architecture knowledge', required: true }
-    ]
-  },
-  {
-    title: 'Bug Report',
-    prompt: 'Software bug report with severity, expected behavior, and reproduction steps',
-    fields: [
-      { id: 'ai-1', label: 'Reporter Name', type: 'text', placeholder: 'e.g. Dev Tester', hint: 'Your name or test handle', required: true },
-      { id: 'ai-2', label: 'Issue Summary', type: 'text', placeholder: 'e.g. Form fails to submit when rating is 0', hint: 'Concise description of the bug', required: true },
-      { id: 'ai-3', label: 'Severity Level', type: 'select', options: 'Low (Cosmetic), Medium (Workaround available), High (Feature broken), Critical (System outage)', hint: 'Select how severely this impacts usage', required: true },
-      { id: 'ai-4', label: 'Steps to Reproduce', type: 'textarea', placeholder: '1. Navigate to /forms\n2. Click Submit without touching stars\n3. Observe error...', hint: 'Numbered sequential steps', required: true },
-      { id: 'ai-5', label: 'Environment / Browser', type: 'text', placeholder: 'Chrome 122 on Windows 11', hint: 'OS and browser version', required: false }
-    ]
-  },
-  {
-    title: 'Event RSVP',
-    prompt: 'Developer conference registration with ticket type, dietary options, and workshop choice',
-    fields: [
-      { id: 'ai-1', label: 'Full Name', type: 'text', placeholder: 'e.g. Priya Sharma', hint: 'For your badge printout', required: true },
-      { id: 'ai-2', label: 'Work Email', type: 'email', placeholder: 'priya@tech.co', hint: 'Ticket confirmation will be sent here', required: true },
-      { id: 'ai-3', label: 'Pass Type', type: 'select', options: 'Standard Attendee, VIP Workshop Pass, Student Discount, Speaker / Sponsor', hint: 'Select ticket category', required: true },
-      { id: 'ai-4', label: 'Hands-on Workshop Choice', type: 'select', options: 'Building with WebAssembly, Real-time APIs with WebSockets, Production Next.js, Cloud-Native Kubernetes', hint: 'Afternoon interactive track', required: true },
-      { id: 'ai-5', label: 'Dietary Restrictions', type: 'text', placeholder: 'e.g. None, Vegan, Nut allergy', hint: 'Catering requirements', required: false },
-      { id: 'ai-6', label: 'I agree to the Community Code of Conduct', type: 'checkbox', hint: 'Required for all attendees', required: true }
-    ]
-  }
-];
-
 const SIMULATED_RESPONDENTS = [
   { name: 'Elena Rostova', role: 'Senior Frontend Engineer at CloudScale', email: 'elena.rostova@cloudscale.tech', phone: '+1 (555) 432-8765', company: 'CloudScale Technologies', budget: '$15k - $50k', scope: 'Looking for modern React component libraries with full accessibility and real-time telemetry charts.', exp: '6', rating: 5, like: 'The schema export and instant reactive preview are amazingly fast.', date: '2026-11-01' },
   { name: 'Marcus Vance', role: 'DevOps & Cloud Specialist at Stripe', email: 'marcus.v@devops-core.io', phone: '+1 (555) 789-1234', company: 'DevOps Core', budget: 'Enterprise ($50k+)', scope: 'Migrating microservices architecture to Kubernetes clusters with zero-downtime deployment.', exp: '8', rating: 4, like: 'Extremely clean developer workspace UI and intuitive keyboard navigation.', date: '2026-11-15' },
@@ -193,8 +144,6 @@ export default function FormBuilder() {
   const [editingFieldId, setEditingFieldId] = useState(null);
   const [editFieldState, setEditFieldState] = useState({});
   const [formData, setFormData] = useState({});
-  const [aiPromptInput, setAiPromptInput] = useState('');
-  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [schemaImportText, setSchemaImportText] = useState('');
   const [schemaImportError, setSchemaImportError] = useState('');
 
@@ -297,23 +246,6 @@ export default function FormBuilder() {
     });
     setFormData(sample);
     announce('Autofilled form with sample test answers');
-  };
-
-  const handleGenerateAI = (customPrompt = null) => {
-    const promptText = (customPrompt || aiPromptInput).trim();
-    if (!promptText) return;
-    setIsGeneratingAI(true);
-    announce('Generating form schema with AI...');
-    const matched = AI_PROMPTS.find((p) => promptText.toLowerCase().includes(p.title.toLowerCase()) || p.prompt.toLowerCase().includes(promptText.toLowerCase())) || AI_PROMPTS[0];
-    setTimeout(() => {
-      setFields(matched.fields);
-      setFormTitle(`${matched.title} Form`);
-      setFormDescription(`Smart schema generated for: ${promptText}`);
-      setIsGeneratingAI(false);
-      setAiPromptInput('');
-      showToast(`✨ AI generated ${matched.fields.length} questions for "${matched.title}"!`);
-      announce(`AI generated ${matched.fields.length} questions for ${matched.title}`);
-    }, 700);
   };
 
   const handleSubmitResponse = (e, isRespondentMode = false) => {
@@ -600,28 +532,6 @@ export default function FormBuilder() {
                     <button key={idx} type="button" className="quick-add-chip" onClick={() => handleQuickAddField(p)} title={`Quickly add ${p.label}`}>
                       <span aria-hidden="true">{p.icon}</span><span>+ {p.label}</span>
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="ai-generator-box">
-                <div className="flex-between">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                    <span style={{ fontSize: '1.1rem' }}>✨</span>
-                    <strong style={{ fontSize: '0.88rem', color: '#c084fc' }}>Smart AI Form Generator</strong>
-                  </div>
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Describe your form or click a suggested prompt</span>
-                </div>
-                <div className="ai-generator-input-row">
-                  <input className="ai-prompt-input" placeholder="e.g. Hackathon registration with team size, diet, and track preferences..." value={aiPromptInput} onChange={(e) => setAiPromptInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleGenerateAI(); } }} />
-                  <button type="button" className="btn btn-sm btn-primary" style={{ background: 'linear-gradient(135deg, #a855f7, #6366f1)', border: 'none', padding: '0.5rem 1rem' }} onClick={() => handleGenerateAI()} disabled={isGeneratingAI || !aiPromptInput.trim()}>
-                    {isGeneratingAI ? '✨ Generating...' : '✨ Generate'}
-                  </button>
-                </div>
-                <div className="ai-preset-chips" role="group" aria-label="AI prompt presets">
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', alignSelf: 'center', marginRight: '0.25rem' }}>Suggestions:</span>
-                  {AI_PROMPTS.map((item, idx) => (
-                    <button key={idx} type="button" className="ai-preset-btn" onClick={() => handleGenerateAI(item.prompt)}>{item.title}</button>
                   ))}
                 </div>
               </div>
