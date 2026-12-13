@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useWorkspace } from '../context/useWorkspace';
 
 const NAV_ITEMS = [
   { to: '/', label: '🏠 Overview' },
@@ -9,6 +10,8 @@ const NAV_ITEMS = [
 ];
 
 const Navbar = memo(function Navbar() {
+  const { activeModule } = useWorkspace();
+
   return (
     <nav className="navbar no-print">
       <div className="container nav-content">
@@ -32,7 +35,7 @@ const Navbar = memo(function Navbar() {
         <div className="nav-actions">
           <div className="system-status-indicator">
             <span className="status-beacon"></span>
-            <span className="status-label">Operational</span>
+            <span className="status-label">{activeModule} Active</span>
           </div>
           <button type="button" className="btn btn-sm btn-outline nav-action-btn" onClick={() => window.print()} title="Quick Print">
             🖨️ Print

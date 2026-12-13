@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import Portfolio from '../components/Portfolio';
+import { WorkspaceProvider } from '../context/WorkspaceProvider';
 
 describe('Integration Tests', () => {
   beforeEach(() => {
@@ -12,7 +13,9 @@ describe('Integration Tests', () => {
   test('App lazy-loads Home and navigates to unknown 404 route', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
-        <App />
+        <WorkspaceProvider>
+          <App />
+        </WorkspaceProvider>
       </MemoryRouter>
     );
 
