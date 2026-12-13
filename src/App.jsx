@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import './App.css';
 import Navbar from './components/Navbar';
-import { useWorkspace } from './context/useWorkspace';
 
 // Lazy load pages only when the user opens them
 const loadHome = () => import('./components/Home');
@@ -14,12 +13,6 @@ const BANNER_TITLES = [
   ['/resume', '📄 Professional Resume Builder & PDF Engine'],
   ['/portfolio', '💼 Interactive Portfolio & Engineering Showcase'],
   ['/forms', '📋 Dynamic Form Studio & Response Engine']
-];
-
-const MODULE_NAMES = [
-  ['/resume', 'Resume Builder'],
-  ['/portfolio', 'Portfolio'],
-  ['/forms', 'Form Builder']
 ];
 
 function LazyPage({ load }) {
@@ -54,7 +47,6 @@ function NotFound() {
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setActiveModule, announce } = useWorkspace();
 
   useEffect(() => {
     const routes = { '1': '/', '2': '/resume', '3': '/portfolio', '4': '/forms' };
@@ -67,12 +59,6 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigate]);
-
-  useEffect(() => {
-    const moduleName = MODULE_NAMES.find(([prefix]) => location.pathname.startsWith(prefix))?.[1] || 'Overview';
-    setActiveModule(moduleName);
-    announce(`${moduleName} workspace opened.`);
-  }, [location.pathname, setActiveModule, announce]);
 
   const bannerTitle = BANNER_TITLES.find(([prefix]) => location.pathname.startsWith(prefix))?.[1];
 

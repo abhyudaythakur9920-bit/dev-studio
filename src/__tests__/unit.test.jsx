@@ -2,7 +2,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import Navbar from '../components/Navbar';
-import { WorkspaceProvider } from '../context/WorkspaceProvider';
 
 function StorageTestHelper() {
   const [name, setName] = useLocalStorage('test_user_key', 'Guest');
@@ -31,17 +30,14 @@ describe('Unit Tests', () => {
   test('Navbar renders brand title and navigation links', () => {
     render(
       <MemoryRouter>
-        <WorkspaceProvider>
-          <Navbar />
-        </WorkspaceProvider>
+        <Navbar />
       </MemoryRouter>
     );
 
     expect(screen.getByText('DevStudio')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Overview/i })).toBeInTheDocument();
+    expect(screen.getByText(/Overview/i)).toBeInTheDocument();
     expect(screen.getByText(/Resume/i)).toBeInTheDocument();
     expect(screen.getByText(/Portfolio/i)).toBeInTheDocument();
     expect(screen.getByText(/Forms/i)).toBeInTheDocument();
-    expect(screen.getByText(/Overview Active/i)).toBeInTheDocument();
   });
 });

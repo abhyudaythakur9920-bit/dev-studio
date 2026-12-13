@@ -176,19 +176,6 @@ npm test
 - `Portfolio.jsx` manages project filtering, pagination, CRUD operations, and GitHub integration.
 - `FormBuilder.jsx` manages form schema creation, validation, responses, and JSON import/export.
 - `useLocalStorage.js` provides reusable browser storage state.
-- `WorkspaceProvider.jsx` and `useWorkspace.js` provide shared application state through the Context API.
-
-## State Management
-
-The project uses a combination of local component state and shared Context API state:
-
-- `useState` manages component-specific values such as form fields, filters, and API loading.
-- `useLocalStorage` persists resume data, portfolio projects, and form responses.
-- `WorkspaceContext` stores the active workspace module and screen-reader announcements.
-- `useWorkspace` provides typed-access-style context consumption through a custom hook.
-
-The shared context allows the routing layer and navigation bar to stay synchronized without passing props through every component.
-
 ## Routing
 
 | Route | Page |
@@ -233,8 +220,6 @@ Output directory: dist
 ```
 
 For React Router to work on direct URLs, Vercel should rewrite all routes to `index.html`.
-
-The repository includes [`vercel.json`](./vercel.json), which sends every application route to `index.html`. This prevents 404 errors when users refresh routes such as `/resume`, `/portfolio`, or `/forms`.
 
 Recommended Vercel settings:
 
