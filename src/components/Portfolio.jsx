@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { memo, useCallback, useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
@@ -93,6 +93,37 @@ const INITIAL_PROJECTS = [
 
 const CATEGORIES = ['All', 'API & Cloud', 'Web Apps', 'AI & Machine Learning', 'Dev Tools'];
 const EMPTY_FORM = { title: '', category: 'API & Cloud', status: 'Live Production', desc: '', tech: '', github: '', demo: '' };
+
+// Memoized card prevents unnecessary re-renders when unrelated state changes
+const ProjectCard = memo(function ProjectCard({ project, onInspect, onDelete }) {
+  return (
+    <div className="card project-pro-card">
+      <div className="project-card-body">
+        <div className="project-top">
+          <span className="badge badge-category">{project.category}</span>
+          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+            <span className={`status-pill ${project.status === 'Live Production' ? 'status-pill-active' : 'status-pill-neutral'}`}>{project.status || 'Active'}</span>
+            <span className="star-badge">⭐ {project.stars}</span>
+          </div>
+        </div>
+        <h3 className="project-title" style={{ marginTop: '0.5rem' }}>{project.title}</h3>
+        <p className="card-description" style={{ fontSize: '0.88rem' }}>{project.desc}</p>
+        <div className="tech-pills" style={{ marginTop: '0.6rem' }}>
+          {project.tech.map((t, idx) => <span key={idx} className="tech-pill">{t}</span>)}
+        </div>
+      </div>
+      <div className="project-footer" style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div className="project-links" style={{ display: 'flex', gap: '0.5rem' }}>
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => onInspect(project.id)}>🔍 Inspect</button>
+          {project.demo && project.demo !== '#' && (
+            <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline">Demo ↗</a>
+          )}
+        </div>
+        <button type="button" className="btn-text-danger" onClick={() => onDelete(project.id)}>Delete</button>
+      </div>
+    </div>
+  );
+});
 
 export default function Portfolio() {
   const { id: routeProjectId } = useParams();
@@ -201,10 +232,14 @@ export default function Portfolio() {
     showSuccess('Project added to showcase successfully!');
   };
 
-  const handleDelete = (id) => {
-    setProjects(projects.filter((p) => p.id !== id));
+  const handleInspect = useCallback((id) => {
+    navigate(`/portfolio/${id}`);
+  }, [navigate]);
+
+  const handleDelete = useCallback((id) => {
+    setProjects((prev) => prev.filter((p) => p.id !== id));
     if (routeProjectId === id) navigate('/portfolio');
-  };
+  }, [setProjects, routeProjectId, navigate]);
 
   const filteredProjects = useMemo(() => {
     const q = debouncedSearch.toLowerCase().trim();
@@ -369,31 +404,7 @@ export default function Portfolio() {
 
       <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
         {paginatedProjects.map((proj) => (
-          <div key={proj.id} className="card project-pro-card">
-            <div className="project-card-body">
-              <div className="project-top">
-                <span className="badge badge-category">{proj.category}</span>
-                <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                  <span className={`status-pill ${proj.status === 'Live Production' ? 'status-pill-active' : 'status-pill-neutral'}`}>{proj.status || 'Active'}</span>
-                  <span className="star-badge">⭐ {proj.stars}</span>
-                </div>
-              </div>
-              <h3 className="project-title" style={{ marginTop: '0.5rem' }}>{proj.title}</h3>
-              <p className="card-description" style={{ fontSize: '0.88rem' }}>{proj.desc}</p>
-              <div className="tech-pills" style={{ marginTop: '0.6rem' }}>
-                {proj.tech.map((t, idx) => <span key={idx} className="tech-pill">{t}</span>)}
-              </div>
-            </div>
-            <div className="project-footer" style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div className="project-links" style={{ display: 'flex', gap: '0.5rem' }}>
-                <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate(`/portfolio/${proj.id}`)}>🔍 Inspect</button>
-                {proj.demo && proj.demo !== '#' && (
-                  <a href={proj.demo} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline">Demo ↗</a>
-                )}
-              </div>
-              <button type="button" className="btn-text-danger" onClick={() => handleDelete(proj.id)}>Delete</button>
-            </div>
-          </div>
+          <ProjectCard key={proj.id} project={proj} onInspect={handleInspect} onDelete={handleDelete} />
         ))}
       </div>
 

@@ -42,9 +42,9 @@ const MODULES = [
 
 const METRICS = [
   ['React Router', 'Dynamic SPA Routes'],
-  ['Lazy Loading', 'React.lazy & Suspense'],
-  ['LocalStorage', 'Custom Hook Persistence'],
-  ['UnJS GitHub API', 'Live ungh.cc Sync']
+  ['Performance', 'Memoization & Code Splitting'],
+  ['Lazy Loading', 'On-Demand Route Modules'],
+  ['Jest + RTL', 'Unit, Integration & UI Tests']
 ];
 
 const SHORTCUTS = [
@@ -159,8 +159,8 @@ export default function Home() {
               <p><span className="text-cyan">➜</span> <span className="text-emerald">devstudio</span> system-check --verbose</p>
               <p className="text-muted">Analyzing local browser environment...</p>
               <p><span className="text-emerald">✔</span> React Router: <span className="text-cyan">Routes &amp; Dynamic /portfolio/:id OK</span></p>
-              <p><span className="text-emerald">✔</span> Lazy Loading: <span className="text-cyan">React.lazy + Suspense Code Splitting</span></p>
-              <p><span className="text-emerald">✔</span> Custom Hooks: <span className="text-cyan">useLocalStorage auto-syncing</span></p>
+              <p><span className="text-emerald">✔</span> Performance: <span className="text-cyan">memo, useMemo, useCallback, Lazy Loading &amp; Code Splitting</span></p>
+              <p><span className="text-emerald">✔</span> Testing: <span className="text-cyan">Jest &amp; React Testing Library (Unit, Integration, UI)</span></p>
               <p><span className="text-emerald">✔</span> REST API Connector: <span className="text-cyan">ungh.cc (UnJS) live fetch</span></p>
               <p className="terminal-highlight-line">⚡ All topics active. Ready for instructor demonstration and evaluation.</p>
             </div>
@@ -173,9 +173,9 @@ export default function Home() {
                 version: '3.0.0',
                 curriculumFeatures: {
                   reactRouter: { routes: ['/', '/resume', '/portfolio', '/portfolio/:id', '/forms', '*'] },
-                  lazyLoading: { technique: 'React.lazy + Suspense', chunks: ['Home', 'ResumeBuilder', 'Portfolio', 'FormBuilder'] },
+                  performance: { memoization: ['React.memo', 'useMemo', 'useCallback'], lazyLoading: true, codeSplitting: ['react-vendor', 'Home', 'ResumeBuilder', 'Portfolio', 'FormBuilder'] },
+                  testing: { tools: ['Jest', 'React Testing Library'], types: ['Unit', 'Integration', 'UI'] },
                   stateManagement: { customHooks: ['useLocalStorage'], local: 'useState' },
-                  hooksUsed: ['useState', 'useEffect', 'useRef', 'useMemo', 'useParams'],
                   restApis: ['UnJS GitHub API (ungh.cc)', 'RandomUser API']
                 }
               }, null, 2)}</pre>

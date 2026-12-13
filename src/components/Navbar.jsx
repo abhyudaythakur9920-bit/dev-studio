@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 const NAV_ITEMS = [
@@ -7,7 +8,7 @@ const NAV_ITEMS = [
   { to: '/forms', label: '📋 Forms', badge: 'v2' },
 ];
 
-export default function Navbar() {
+const Navbar = memo(function Navbar() {
   return (
     <nav className="navbar no-print">
       <div className="container nav-content">
@@ -40,4 +41,6 @@ export default function Navbar() {
       </div>
     </nav>
   );
-}
+});
+
+export default Navbar;
