@@ -19,10 +19,10 @@ const MODULES = [
     path: '/portfolio',
     icon: '💼',
     title: 'Interactive Portfolio & Sync',
-    tag: 'UnJS GitHub API Powered',
+    tag: 'GitHub REST API Powered',
     desc: 'Curate software projects with real-time debounced search, category filtering, pagination, and dynamic route inspect.',
-    badge: 'Live UnJS API',
-    features: ['Live ungh.cc (UnJS) Connector', 'Debounced Search & Category Filter', 'Dynamic Route /portfolio/:id', 'Pagination & CRUD Project List'],
+    badge: 'Live GitHub API',
+    features: ['Official GitHub REST API Connector', 'Debounced Search & Category Filter', 'Dynamic Route /portfolio/:id', 'Pagination & CRUD Project List'],
     btnText: 'Explore Portfolio →',
     btnClass: 'btn-secondary'
   },
@@ -161,7 +161,7 @@ export default function Home() {
               <p><span className="text-emerald">✔</span> React Router: <span className="text-cyan">Routes &amp; Dynamic /portfolio/:id OK</span></p>
               <p><span className="text-emerald">✔</span> Performance: <span className="text-cyan">memo, useMemo, useCallback, Lazy Loading &amp; Code Splitting</span></p>
               <p><span className="text-emerald">✔</span> Testing: <span className="text-cyan">Jest &amp; React Testing Library (Unit, Integration, UI)</span></p>
-              <p><span className="text-emerald">✔</span> REST API Connector: <span className="text-cyan">ungh.cc (UnJS) live fetch</span></p>
+              <p><span className="text-emerald">✔</span> REST API Connector: <span className="text-cyan">Official GitHub REST API</span></p>
               <p className="terminal-highlight-line">⚡ All topics active. Ready for instructor demonstration and evaluation.</p>
             </div>
           )}
@@ -176,7 +176,7 @@ export default function Home() {
                   performance: { memoization: ['React.memo', 'useMemo', 'useCallback'], lazyLoading: true, codeSplitting: ['react-vendor', 'Home', 'ResumeBuilder', 'Portfolio', 'FormBuilder'] },
                   testing: { tools: ['Jest', 'React Testing Library'], types: ['Unit', 'Integration', 'UI'] },
                   stateManagement: { customHooks: ['useLocalStorage'], local: 'useState' },
-                  restApis: ['UnJS GitHub API (ungh.cc)', 'RandomUser API']
+                  restApis: ['GitHub REST API', 'RandomUser API']
                 }
               }, null, 2)}</pre>
             </div>

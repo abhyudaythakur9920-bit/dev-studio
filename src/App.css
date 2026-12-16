@@ -2233,10 +2233,23 @@
    8. PRINT STYLES FOR RESUME EXPORT
    ============================================================================= */
 @media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
   body {
     background: #ffffff !important;
     color: #000000 !important;
     background-image: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .no-print, .navbar, .footer, .module-header button, .editor-card, .workspace-banner, .resume-theme-toolbar, .resume-preset-bar {
@@ -2254,14 +2267,24 @@
     background: transparent !important;
     padding: 0 !important;
     border: none !important;
+    overflow: visible !important;
   }
 
   .resume-sheet {
+    width: 100% !important;
     box-shadow: none !important;
     padding: 0 !important;
     border-radius: 0 !important;
     max-width: 100% !important;
+    min-height: 0 !important;
     transform: none !important;
+    transition: none !important;
+  }
+
+  .resume-section,
+  .resume-project-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

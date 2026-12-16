@@ -1,87 +1,7 @@
 import { memo, useCallback, useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-
-const githubCache = new Map();
-
-// Get username from a GitHub link, @handle, or plain username
-function getGithubUsername(input) {
-  let text = String(input || '').trim();
-  if (!text) throw new Error('Please enter a GitHub link or username.');
-
-  if (text.startsWith('http://') || text.startsWith('https://')) {
-    let url;
-    try {
-      url = new URL(text);
-    } catch {
-      throw new Error('Please enter a valid GitHub link.')  ;
-    }
-    if (!url.hostname.toLowerCase().includes('github.com')) {
-      throw new Error('Please enter a valid github.com link or username.');
-    }
-    text = url.pathname;
-  } else {
-    text = text.replace(/^(www\.)?github\.com\//i, '').replace(/^@+/, '');
-  }
-
-  const parts = text.split(/[?#]/)[0].split('/').filter(Boolean);
-  if (parts.length === 0) throw new Error('Please include a username in the GitHub link.');
-
-  const isUserOrOrgRoute = (parts[0] === 'users' || parts[0] === 'orgs') && parts[1];
-  return (isUserOrOrgRoute ? parts[1] : parts[0]).trim();
-}
-
-// Fetch profile and top 6 repos from UnJS API - no 60/hr rate limit
-async function fetchGithubUser(rawInput) {
-  const username = getGithubUsername(rawInput);
-  const key = username.toLowerCase();
-  if (githubCache.has(key)) return githubCache.get(key);
-
-  const enc = encodeURIComponent(username);
-  let url = `https://ungh.cc/users/${enc}`;
-  let res = await fetch(url);
-  let data = res.ok ? await res.json() : null;
-  let rawUser = data?.user;
-
-  // Fallback to /orgs/ if it's a GitHub organization
-  if (!rawUser) {
-    url = `https://ungh.cc/orgs/${enc}`;
-    res = await fetch(url);
-    data = res.ok ? await res.json() : null;
-    rawUser = data?.org || data?.user;
-  }
-
-  if (!rawUser) throw new Error(`GitHub user "${username}" not found (404).`);
-
-  const reposRes = await fetch(`${url}/repos`);
-  const reposData = reposRes.ok ? await reposRes.json() : { repos: [] };
-  const allRepos = reposData.repos || [];
-  const login = rawUser.username || rawUser.login || username;
-
-  const repos = [...allRepos]
-    .sort((a, b) => (b.stars || 0) - (a.stars || 0))
-    .slice(0, 6)
-    .map((repo) => ({
-      id: repo.id,
-      name: repo.name,
-      description: repo.description || '',
-      language: repo.language || 'GitHub',
-      stargazers_count: repo.stars || 0,
-      html_url: `https://github.com/${repo.repo || `${login}/${repo.name}`}`,
-      owner: { login }
-    }));
-
-  const user = {
-    login,
-    name: rawUser.name || login,
-    avatar_url: rawUser.id ? `https://avatars.githubusercontent.com/u/${rawUser.id}` : `https://github.com/${enc}.png`,
-    public_repos: allRepos.length
-  };
-
-  const result = { user, repos, username };
-  githubCache.set(key, result);
-  return result;
-}
+import { extractGithubUsername, fetchGithubProfile } from '../api/github';
 
 const INITIAL_PROJECTS = [
   { id: 'proj-1', title: 'CloudGate Distributed API Gateway', category: 'API & Cloud', status: 'Live Production', desc: 'High-throughput API reverse proxy with token-bucket rate limiting, JWT validation, Prometheus metrics, and automated CORS handling.', tech: ['Go', 'REST API', 'Docker', 'Redis', 'PostgreSQL'], github: 'https://github.com/developer/cloudgate-api', demo: 'https://pkg.go.dev', stars: 342 },
@@ -167,7 +87,7 @@ export default function Portfolio() {
     setGithubError(null);
     setNotification(null);
     try {
-      const { user, repos, username } = await fetchGithubUser(githubUser);
+      const { user, repos, username } = await fetchGithubProfile(githubUser);
       setGithubProfile({ ...user, repos });
       showSuccess(`Connected to GitHub API for @${username}!`);
     } catch (err) {
@@ -205,7 +125,7 @@ export default function Portfolio() {
 
   let previewHandle = 'username';
   try {
-    previewHandle = getGithubUsername(githubUser);
+    previewHandle = extractGithubUsername(githubUser);
   } catch {
     previewHandle = githubUser.trim() || 'username';
   }
@@ -259,7 +179,7 @@ export default function Portfolio() {
       <div className="module-header">
         <div>
           <h2>💼 Interactive Portfolio &amp; Engineering Showcase</h2>
-          <p>Curate software projects, sync live statistics via UnJS GitHub API, and inspect dynamic route parameters.</p>
+          <p>Curate software projects, sync live statistics via the official GitHub REST API, and inspect dynamic route parameters.</p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-outline" onClick={() => searchInputRef.current?.focus()}>🔍 Focus Search</button>
@@ -307,8 +227,8 @@ export default function Portfolio() {
           )}
           <div>
             <div className="flex-between" style={{ gap: '0.5rem' }}>
-              <strong>UnJS GitHub API Sync</strong>
-              <span className="badge-small">No Rate Limit</span>
+              <strong>GitHub REST API Sync</strong>
+              <span className="badge-small">Public API</span>
             </div>
             <p className="card-description" style={{ margin: 0, fontSize: '0.85rem' }}>
               {githubProfile ? (
@@ -316,7 +236,7 @@ export default function Portfolio() {
                   Connected: <strong className="gradient-text">{githubProfile.name}</strong> (@{githubProfile.login}) • {githubProfile.public_repos} repos
                 </span>
               ) : (
-                <span>Sync profile and repositories live via UnJS API: <span className="gradient-text">ungh.cc/users/{previewHandle}</span></span>
+                <span>Sync profile and repositories from the official GitHub REST API for <span className="gradient-text">@{previewHandle}</span></span>
               )}
             </p>
           </div>

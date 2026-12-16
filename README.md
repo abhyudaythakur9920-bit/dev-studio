@@ -30,7 +30,7 @@ The project is deployed on Vercel.
 - Navigate through paginated results
 - Add and delete projects
 - Persist portfolio data in LocalStorage
-- Fetch GitHub profiles and repositories using the UnJS API
+- Fetch GitHub profiles and repositories using the official GitHub REST API
 - Import repositories as portfolio projects
 - View project details through dynamic routes
 
@@ -93,15 +93,6 @@ dev-studio/
 |-- vite.config.js
 `-- README.md
 ```
-
-## Installation and Setup
-
-### Requirements
-
-- Node.js 20 or later
-- npm
-
-### Steps
 
 1. Clone the repository:
 
@@ -189,7 +180,7 @@ npm test
 
 ## REST API Integration
 
-The application uses the public `ungh.cc` API to retrieve GitHub user and repository information. The Resume Builder also uses the RandomUser API to generate sample identity data.
+The application uses GitHub's official REST API (`api.github.com`) to retrieve public user, organization, and repository information. Unauthenticated requests are subject to GitHub's public API rate limit. The Resume Builder also uses the RandomUser API to generate sample identity data.
 
 The application handles:
 

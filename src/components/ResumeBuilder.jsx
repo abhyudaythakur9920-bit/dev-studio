@@ -1,94 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-
-const githubCache = new Map();
-
-function apiError(message, status = 400, endpoint = '') {
-  const err = new Error(message);
-  err.status = status;
-  err.endpoint = endpoint;
-  return err;
-}
-
-// Extract username from any GitHub link, @handle, or plain username
-function extractGithubUsername(input) {
-  let text = String(input || '').trim();
-  if (!text) throw apiError('Please enter a GitHub link or username.');
-
-  if (/^https?:\/\//i.test(text)) {
-    let url;
-    try { url = new URL(text); } catch { throw apiError('Please enter a valid GitHub link.'); }
-    if (!url.hostname.toLowerCase().includes('github.com')) {
-      throw apiError('Please enter a valid github.com link or username.');
-    }
-    text = url.pathname;
-  } else {
-    text = text.replace(/^(www\.)?github\.com\//i, '').replace(/^@+/, '');
-  }
-
-  const parts = text.split(/[?#]/)[0].split('/').filter(Boolean);
-  if (!parts.length) throw apiError('Please include a username in the GitHub link.');
-
-  const username = (parts[0] === 'users' || parts[0] === 'orgs') && parts[1] ? parts[1] : parts[0];
-  return username.trim();
-}
-
-// Fetch GitHub profile + repos directly via UnJS API (ungh.cc) without the 60/hr GitHub limit
-async function fetchGithubProfile(rawInput) {
-  const startTime = Date.now();
-  const username = extractGithubUsername(rawInput);
-  const cacheKey = username.toLowerCase();
-
-  if (githubCache.has(cacheKey)) {
-    return { ...githubCache.get(cacheKey), username, latency: Math.max(1, Date.now() - startTime), source: 'cache' };
-  }
-
-  const enc = encodeURIComponent(username);
-  let endpoint = `https://ungh.cc/users/${enc}`;
-  let res = await fetch(endpoint);
-  let json = res.ok ? await res.json() : null;
-  let rawUser = json?.user;
-
-  // Also support GitHub organization links (e.g. github.com/vercel)
-  if (!rawUser) {
-    endpoint = `https://ungh.cc/orgs/${enc}`;
-    res = await fetch(endpoint);
-    json = res.ok ? await res.json() : null;
-    rawUser = json?.org || json?.user;
-  }
-
-  if (!rawUser) {
-    throw apiError(`GitHub user "${username}" not found (404).`, 404, endpoint);
-  }
-
-  const reposRes = await fetch(`${endpoint}/repos`);
-  const reposJson = reposRes.ok ? await reposRes.json() : { repos: [] };
-  const allRepos = reposJson.repos || [];
-  const login = rawUser.username || rawUser.login || username;
-
-  const repos = [...allRepos]
-    .sort((a, b) => (b.stars || 0) - (a.stars || 0))
-    .slice(0, 6)
-    .map((r) => ({
-      id: r.id,
-      name: r.name,
-      description: r.description || '',
-      language: r.language || 'GitHub',
-      stargazers_count: r.stars || 0,
-      html_url: `https://github.com/${r.repo || `${login}/${r.name}`}`
-    }));
-
-  const user = {
-    login,
-    name: rawUser.name || login,
-    avatar_url: rawUser.id ? `https://avatars.githubusercontent.com/u/${rawUser.id}` : `https://github.com/${enc}.png`,
-    public_repos: allRepos.length
-  };
-
-  const result = { user, repos, endpoint, source: 'ungh.cc (UnJS)' };
-  githubCache.set(cacheKey, result);
-  return { ...result, username, latency: Math.max(1, Date.now() - startTime) };
-}
+import { fetchGithubProfile } from '../api/github';
 
 async function fetchRandomUser() {
   const startTime = Date.now();
@@ -152,8 +64,8 @@ export default function ResumeBuilder() {
   const [syncMsg, setSyncMsg] = useState(null);
   const [showTelemetryDrawer, setShowTelemetryDrawer] = useState(false);
   const [apiTelemetry, setApiTelemetry] = useState({
-    method: 'READY', url: 'https://ungh.cc', status: 200, latency: 64,
-    timestamp: 'Initial Engine Standby', payload: { engine: 'DevStudio UnJS GitHub Gateway', status: 'Online' }
+    method: 'READY', url: 'https://api.github.com', status: 200, latency: 64,
+    timestamp: 'Initial Engine Standby', payload: { engine: 'GitHub REST API', status: 'Online' }
   });
 
   useEffect(() => () => { if (syncTimerRef.current) clearTimeout(syncTimerRef.current); }, []);
@@ -196,7 +108,7 @@ export default function ResumeBuilder() {
       showSyncMessage('error', `GitHub API: ${err.message}`);
       setApiTelemetry({
         method: 'GET',
-        url: err.endpoint || 'https://ungh.cc/users',
+        url: err.endpoint || 'https://api.github.com/users',
         status: err.status || 400,
         latency: 0,
         timestamp: new Date().toLocaleTimeString(),
@@ -317,7 +229,7 @@ export default function ResumeBuilder() {
               <div className="github-repo-import-box">
                 <div className="flex-between">
                   <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ffffff' }}>
-                    📦 Public Repositories from ungh.cc ({fetchedRepos.length} ready)
+                    📦 Public Repositories from GitHub ({fetchedRepos.length} ready)
                   </span>
                   <button className="btn btn-sm btn-outline" onClick={handleImportAllRepos}>⚡ Import Top 3 to Resume Projects</button>
                 </div>

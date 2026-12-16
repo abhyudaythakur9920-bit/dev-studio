@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
 import App from '../App';
 import Portfolio from '../components/Portfolio';
 
@@ -44,24 +45,36 @@ describe('Integration Tests', () => {
     expect(screen.getByText('Unit Test Project')).toBeInTheDocument();
   });
 
-  test('Portfolio fetches GitHub link via ungh.cc and imports repositories', async () => {
-    globalThis.fetch = async (url) => {
-      if (url === 'https://ungh.cc/users/octocat') {
-        return {
-          ok: true,
-          json: async () => ({ user: { id: 583231, name: 'The Octocat', username: 'octocat' } })
-        };
-      }
-      if (url === 'https://ungh.cc/users/octocat/repos') {
+  test('Portfolio fetches GitHub profile and repositories from the official REST API', async () => {
+    const fetchMock = vi.fn(async (url) => {
+      if (url === 'https://api.github.com/users/octocat') {
         return {
           ok: true,
           json: async () => ({
-            repos: [{ id: 999, name: 'hello-world', description: 'My first repo', repo: 'octocat/hello-world', stars: 2500 }]
+            login: 'octocat',
+            name: 'The Octocat',
+            avatar_url: 'https://avatars.githubusercontent.com/u/583231',
+            public_repos: 8,
+            type: 'User'
           })
         };
       }
+      if (url === 'https://api.github.com/users/octocat/repos?type=owner&per_page=100&sort=updated') {
+        return {
+          ok: true,
+          json: async () => [{
+            id: 999,
+            name: 'hello-world',
+            description: 'My first repo',
+            html_url: 'https://github.com/octocat/hello-world',
+            stargazers_count: 2500,
+            owner: { login: 'octocat' }
+          }]
+        };
+      }
       return { ok: false, json: async () => ({}) };
-    };
+    });
+    globalThis.fetch = fetchMock;
 
     render(
       <MemoryRouter>
@@ -77,12 +90,17 @@ describe('Integration Tests', () => {
       expect(screen.getByText('The Octocat')).toBeInTheDocument();
     });
 
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      'https://api.github.com/users/octocat',
+      'https://api.github.com/users/octocat/repos?type=owner&per_page=100&sort=updated'
+    ]);
     fireEvent.click(screen.getByText(/Import 1 Repos/i));
     expect(screen.getByText('hello-world')).toBeInTheDocument();
   });
 
   test('Portfolio shows red error when GitHub user does not exist', async () => {
-    globalThis.fetch = async () => ({ ok: false, json: async () => ({}) });
+    globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({ message: 'Not Found' }) });
 
     render(
       <MemoryRouter>

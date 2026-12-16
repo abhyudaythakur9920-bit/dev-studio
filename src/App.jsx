@@ -99,7 +99,7 @@ export default function App() {
             <span>⚡ React Router 7</span>
             <span>⏳ Lazy Loading</span>
             <span>💾 LocalStorage</span>
-            <span>🐙 UnJS GitHub API</span>
+            <span>🐙 GitHub REST API</span>
           </div>
         </div>
       </footer>
