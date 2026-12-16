@@ -1,9 +1,7 @@
 const API_BASE_URL = 'https://api.github.com';
-const GITHUB_API_KEY = import.meta.env?.VITE_GITHUB_API_KEY;
 const API_HEADERS = {
   Accept: 'application/vnd.github+json',
-  'X-GitHub-Api-Version': '2022-11-28',
-  ...(GITHUB_API_KEY ? { Authorization: `Bearer ${GITHUB_API_KEY}` } : {})
+  'X-GitHub-Api-Version': '2022-11-28'
 };
 const githubCache = new Map();
 

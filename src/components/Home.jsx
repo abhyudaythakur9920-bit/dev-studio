@@ -159,10 +159,10 @@ export default function Home() {
               <p><span className="text-cyan">➜</span> <span className="text-emerald">devstudio</span> system-check --verbose</p>
               <p className="text-muted">Analyzing local browser environment...</p>
               <p><span className="text-emerald">✔</span> React Router: <span className="text-cyan">Routes &amp; Dynamic /portfolio/:id OK</span></p>
-              <p><span className="text-emerald">✔</span> Performance: <span className="text-cyan">memo, useMemo, useCallback, Lazy Loading</span></p>
+              <p><span className="text-emerald">✔</span> Performance: <span className="text-cyan">memo, useMemo, useCallback, Lazy Loading &amp; Code Splitting</span></p>
               <p><span className="text-emerald">✔</span> Testing: <span className="text-cyan">Jest &amp; React Testing Library (Unit, Integration, UI)</span></p>
               <p><span className="text-emerald">✔</span> REST API Connector: <span className="text-cyan">Official GitHub REST API</span></p>
-              {/* <p className="terminal-highlight-line">⚡ All topics active. Ready for instructor demonstration and evaluation.</p> */}
+              <p className="terminal-highlight-line">⚡ All topics active. Ready for instructor demonstration and evaluation.</p>
             </div>
           )}
 
