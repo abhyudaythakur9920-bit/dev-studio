@@ -96,10 +96,10 @@ export default function App() {
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div><strong>DevStudio Pro 3.0</strong> — Developer Workspace</div>
           <div style={{ display: 'flex', gap: '1.25rem', fontSize: '0.82rem' }}>
-            <span>⚡ React Router 7</span>
-            <span>⏳ Lazy Loading</span>
-            <span>💾 LocalStorage</span>
-            <span>🐙 GitHub REST API</span>
+            <span> React Router 7</span>
+            <span> Lazy Loading</span>
+            <span> LocalStorage</span>
+            <span> GitHub REST API</span>
           </div>
         </div>
       </footer>
